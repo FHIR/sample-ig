@@ -70,6 +70,12 @@
     </resource>
     <resource>
       <reference>
+        <reference value="Questionnaire/example"/>
+      </reference>
+      <description value="An example questionnaire"/>
+    </resource>
+    <resource>
+      <reference>
         <reference value="Library/example-image"/>
       </reference>
       <description value="A test image example"/>

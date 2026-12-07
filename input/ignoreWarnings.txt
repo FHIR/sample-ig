@@ -20,28 +20,83 @@ INFORMATION: Patient/example: Patient: Validate resource against profile http://
 WARNING: StructureDefinition/myObservation: StructureDefinition.snapshot.element[15].mapping[3].map: value should not start or finish with whitespace
 
 # These examples are fake code systems - they're not expected to be checked
-Code System URI 'http://example.org/some-id-type-system' is unknown so the code cannot be validated
-Code System URI 'http://example.org/some-system' is unknown so the code cannot be validated
+WARNING: StructureDefinition/myObservation: StructureDefinition.identifier[0].type.coding[0].system: A definition for CodeSystem 'http://example.org/some-id-type-system' could not be found, so the code cannot be validated
+WARNING: StructureDefinition/myObservation: StructureDefinition.identifier[1].type.coding[0].system: A definition for CodeSystem 'http://example.org/some-id-type-system' could not be found, so the code cannot be validated
+WARNING: StructureDefinition/myObservation: StructureDefinition.identifier[2].type.coding[0].system: A definition for CodeSystem 'http://example.org/some-id-type-system' could not be found, so the code cannot be validated
+WARNING: StructureDefinition/myObservation: StructureDefinition.identifier[3].type.coding[0].system: A definition for CodeSystem 'http://example.org/some-id-type-system' could not be found, so the code cannot be validated
+WARNING: StructureDefinition/myObservation: StructureDefinition.keyword[0].system: A definition for CodeSystem 'http://example.org/some-system' could not be found, so the code cannot be validated
+WARNING: StructureDefinition/myObservation: StructureDefinition.keyword[1].system: A definition for CodeSystem 'http://example.org/some-system' could not be found, so the code cannot be validated
 
 # We're expecting these to not match the slice - we're showing how you can use slicing to define the one repetition you want even when many repetitions might be present
-INFORMATION: Patient/example: Patient.name[0]: This element does not match any known slice defined in the profile http://somewhere.org/fhir/uv/myig/StructureDefinition/mypatient
-INFORMATION: Patient/example: Patient.name[1]: This element does not match any known slice defined in the profile http://somewhere.org/fhir/uv/myig/StructureDefinition/mypatient
+INFORMATION: Patient/example: Patient.name[0]: This element does not match any known slice defined in the profile http://somewhere.org/fhir/uv/myig/StructureDefinition/mypatient|0.2.0 (this may not be a problem, but you should check that it's not intended to match a slice)
+INFORMATION: Patient/example: Patient.name[1]: This element does not match any known slice defined in the profile http://somewhere.org/fhir/uv/myig/StructureDefinition/mypatient|0.2.0 (this may not be a problem, but you should check that it's not intended to match a slice)
 
 # If this was a real IG, there should be examples for these profiles too.  But it's not, and I'm lazy...
 WARNING: StructureDefinition.where(url = 'http://somewhere.org/fhir/uv/myig/StructureDefinition/mypractitioner'): The Implementation Guide contains no examples for this profile
 WARNING: StructureDefinition.where(url = 'http://somewhere.org/fhir/uv/myig/StructureDefinition/myObservation'): The Implementation Guide contains no examples for this profile
 
 # The objective is to show a reference to an unknown code system, so these warnings are expected
-WARNING: ValueSet/valueset-no-codesystem: ValueSet.compose[0].include[0]: Unknown System/Version specified, so Concepts and Filters can''t be checked
-WARNING: ValueSet.where(id = 'valueset-no-codesystem'): Error from server: Unable to provide support for code system http://not-a-known-code-system
+WARNING: ValueSet/valueset-no-codesystem: ValueSet.compose.include[0].system: No definition could be found for URL value 'http://not-a-known-code-system'
+WARNING: ValueSet.where(id = 'valueset-no-codesystem'): Error from https://tx.fhir.org/r4: A definition for CodeSystem 'http://not-a-known-code-system' version '2.36' could not be found, so the value set cannot be expanded. No versions of this code system are known
+INFORMATION: ValueSet/valueset-no-codesystem: ValueSet.compose.include[0]: The concepts in the value set include have not been validated because the code system 'http://not-a-known-code-system' is not known, and no terminology service supports it
 
 # We don't want a code for the change reason (and this binding shouldn't be extensible anyhow)
 WARNING: Bundle/h1: Bundle.entry[0].resource.ofType(Provenance).reason[0]: No code provided, and a code should be provided from the value set 'PurposeOfUse' (http://terminology.hl7.org/ValueSet/v3-PurposeOfUse)
 WARNING: Bundle/h1: Bundle.entry[0].resource.ofType(Provenance).reason[0]: No code provided, and a code should be provided from the value set 'PurposeOfUse' (http://terminology.hl7.org/ValueSet/v3-PurposeOfUse)
+
+# NOTE: The IG Publisher does not suppress errors; the ERROR entries below are listed to document that they are intentional
 
 # This error is intentional to demonstrate that CQL files not included in a Library resource in the IG are an error:
 ERROR: sample-ig\input\cql\notincluded.cql: CQL source was not associated with a library resource in the IG.
 
 # These errors are intentional to demonstrate that specifying the canonical URL for value sets in the CQL is expected
 ERROR: Library/example: Library.relatedArtifact[6].resource: Canonical URLs must be absolute URLs if they are not fragment references (TBD)
-ERROR: Library/example: Library.dataRequirement[4].codeFilter[0].valueSet: Canonical URLs must be absolute URLs if they are not fragment references (TBD)
+ERROR: Library/example: Library.dataRequirement[5].codeFilter[0].valueSet: Canonical URLs must be absolute URLs if they are not fragment references (TBD)
+
+# The fake code system and value sets intentionally demonstrate display name handling and experimental content
+INFORMATION: Observation/example: Observation.code: Reference to experimental CodeSystem http://somewhere.org/fhir/uv/myig/CodeSystem/cs-fake|0.2.0
+INFORMATION: ValueSet/valueset-fake: ValueSet.compose.include[0].concept[0]: Wrong Display Name 'VS1' for http://somewhere.org/fhir/uv/myig/CodeSystem/cs-fake#01. Valid display is one of 2 choices: 'CS1' or 'CS2' (for the language(s) 'en'). Note that the display in the ValueSet does not have to match; this check exists to help check that it's not accidentally the wrong code
+WARNING: CodeSystem/cs-fake: CodeSystem.concept[0].designation[0]: The designation 'CS2' has no use and no language, so is not differentiated from the base display ('CS1')
+
+# The Observation example intentionally demonstrates validation errors, so these best-practice warnings are expected
+WARNING: Observation/example: Observation: Best Practice Recommendation: In general, all observations should have a performer
+WARNING: Observation/example: Observation: Best Practice Recommendation: In general, all observations should have an effective[x] ()
+
+# This is a sample IG with no assigned OID root, so OIDs are not assigned
+INFORMATION: Resource: The resource ActorDefinition/example could usefully have an OID assigned (OIDs are easy to assign - see https://build.fhir.org/ig/FHIR/ig-guidance/oids.html)
+INFORMATION: Resource: The resource ImplementationGuide/example.fhir.uv.myig could usefully have an OID assigned (OIDs are easy to assign - see https://build.fhir.org/ig/FHIR/ig-guidance/oids.html)
+INFORMATION: Resource: The resource Library/example could usefully have an OID assigned (OIDs are easy to assign - see https://build.fhir.org/ig/FHIR/ig-guidance/oids.html)
+INFORMATION: Resource: The resource Library/example-image could usefully have an OID assigned (OIDs are easy to assign - see https://build.fhir.org/ig/FHIR/ig-guidance/oids.html)
+INFORMATION: Resource: The resource Library/example-sql could usefully have an OID assigned (OIDs are easy to assign - see https://build.fhir.org/ig/FHIR/ig-guidance/oids.html)
+INFORMATION: Resource: The resource Questionnaire/example could usefully have an OID assigned (OIDs are easy to assign - see https://build.fhir.org/ig/FHIR/ig-guidance/oids.html)
+INFORMATION: Resource: The resource StructureDefinition/MyLogical could usefully have an OID assigned (OIDs are easy to assign - see https://build.fhir.org/ig/FHIR/ig-guidance/oids.html)
+INFORMATION: Resource: The resource StructureDefinition/ext-myExtension could usefully have an OID assigned (OIDs are easy to assign - see https://build.fhir.org/ig/FHIR/ig-guidance/oids.html)
+INFORMATION: Resource: The resource StructureDefinition/myObservation could usefully have an OID assigned (OIDs are easy to assign - see https://build.fhir.org/ig/FHIR/ig-guidance/oids.html)
+INFORMATION: Resource: The resource StructureDefinition/mypatient could usefully have an OID assigned (OIDs are easy to assign - see https://build.fhir.org/ig/FHIR/ig-guidance/oids.html)
+INFORMATION: Resource: The resource StructureDefinition/mypractitioner could usefully have an OID assigned (OIDs are easy to assign - see https://build.fhir.org/ig/FHIR/ig-guidance/oids.html)
+WARNING: Resource: The resource CodeSystem/cs-fake should have an OID assigned to cater for possible use with OID based terminology systems e.g. CDA usage (OIDs are easy to assign - see https://build.fhir.org/ig/FHIR/ig-guidance/oids.html)
+WARNING: Resource: The resource ValueSet/valueset-fake should have an OID assigned to cater for possible use with OID based terminology systems e.g. CDA usage (OIDs are easy to assign - see https://build.fhir.org/ig/FHIR/ig-guidance/oids.html)
+WARNING: Resource: The resource ValueSet/valueset-no-codesystem should have an OID assigned to cater for possible use with OID based terminology systems e.g. CDA usage (OIDs are easy to assign - see https://build.fhir.org/ig/FHIR/ig-guidance/oids.html)
+
+# These are inherited from core (the R5 jurisdiction value set, the Patient.language binding, and the component slicing on the core bp profile), so they can't be changed in this IG
+INFORMATION: ActorDefinition/example: ActorDefinition.jurisdiction[0]: Reference to deprecated ValueSet http://hl7.org/fhir/5.0/ValueSet/jurisdiction|5.0.0
+INFORMATION: StructureDefinition/mypatient: StructureDefinition.snapshot.element[4].binding.extension[0]: The extension http://hl7.org/fhir/StructureDefinition/elementdefinition-maxValueSet|5.4.1 is deprecated with the note: 'Use additionalBinding extension or element instead'
+INFORMATION: StructureDefinition/myObservation: StructureDefinition.differential.element[7].slicing.discriminator[0]: The discriminator type 'pattern' is deprecated in R5+. For future compatibility, you could consider using type=value with a pattern[x] instead (if this is not an inherited slicing)
+INFORMATION: StructureDefinition/myObservation: StructureDefinition.snapshot.element[41].slicing.discriminator[0]: The discriminator type 'pattern' is deprecated in R5+. For future compatibility, you could consider using type=value with a pattern[x] instead (if this is not an inherited slicing)
+
+# The actor endpoint is an illustrative external URL, not a resolvable definition
+WARNING: ActorDefinition/example: ActorDefinition.extension[0].value.ofType(url): No definition could be found for URL value 'http://somewhere.else.org/pas/server'
+
+# The example CQL references VSAC value sets, which aren't available without a VSAC account; the 'TBD' references are intentional (see the errors above)
+WARNING: Library/example: Library.dataRequirement[3].codeFilter[0].valueSet: A definition could not be found for Canonical URL 'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.101.12.1082'
+WARNING: Library/example: Library.dataRequirement[4].codeFilter[0].valueSet: A definition could not be found for Canonical URL 'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.101.12.1053'
+WARNING: Library/example: Library.dataRequirement[5].codeFilter[0].valueSet: A definition could not be found for Canonical URL 'TBD'
+WARNING: Library/example: Library.relatedArtifact[4].resource: A definition could not be found for Canonical URL 'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.101.12.1082'
+WARNING: Library/example: Library.relatedArtifact[5].resource: A definition could not be found for Canonical URL 'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.101.12.1053'
+WARNING: Library/example: Library.relatedArtifact[6].resource: A definition could not be found for Canonical URL 'TBD'
+
+# The narratives contain one rendering per IG language (en, de, fr), so anchor names repeat across the language sections
+WARNING: Library/example: Library.text.div: The XHTML  the resource contains more than one node for each of the following node ids and anchor names: cql-content (3x), metadata (3x), parameters (3x), related-artifacts (3x)
+WARNING: Library/example-image: Library.text.div: The XHTML  the resource contains more than one node for each of the following node ids and anchor names: metadata (3x), parameters (3x)
+WARNING: Library/example-sql: Library.text.div: The XHTML  the resource contains more than one node for each of the following node ids and anchor names: metadata (3x), parameters (3x)
+WARNING: StructureDefinition/ext-myExtension: StructureDefinition.text.div: The XHTML  the resource contains more than one node for each of the following node ids and anchor names: Extension (4x), Extension.url (4x), Extension.value_x_ (4x)

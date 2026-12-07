@@ -10,6 +10,15 @@ fsh-generated
 /input-cache/org.hl7.fhir.publisher.jar
 /input-cache/publisher.jar
 
+# IG Publisher build scripts #
+##############################
+# Scripts don't belong in an IG repository (the IG Publisher reports committed scripts as an error).
+# Get them from https://github.com/HL7/ig-publisher-scripts
+/_build.*
+/_gencontinuous.*
+/_genonce.*
+/_updatePublisher.*
+
 # Windows generated files #
 ###########################
 Thumbs.db

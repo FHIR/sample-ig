@@ -36,4 +36,13 @@
   <p class="new-content">
     Sample showing new content
   </p>
+  <a name="dependencies"> </a>
+  <h3>Dependencies</h3>
+  {% include dependency-table.xhtml %}
+  <a name="cross-version"> </a>
+  <h3>Cross Version Analysis</h3>
+  {% include cross-version-analysis.xhtml %}
+  <a name="ip-statements"> </a>
+  <h3>Intellectual Property Statements</h3>
+  {% include ip-statements.xhtml %}
 </div>
